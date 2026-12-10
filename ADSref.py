@@ -110,7 +110,6 @@ papers = [list(ads.SearchQuery(bibcode=bibcode, fl=['bibcode', 'title', 'author'
 print("\t Co-authored papers...")
 co_papers = [list(ads.SearchQuery(bibcode=bibcode, fl=['bibcode', 'title', 'author', 'year', 'volume', 'page', 'citation_count']))[0] for bibcode in tqdm(co_bibcodes)]
 
-
 # Remove Errata
 ## Because Ew. And if anyone cares about the paper content they'll discover errata when they visit the ADS pages.
 print("Dropping Errata and Corrigenda...")
@@ -121,6 +120,19 @@ for p in co_papers:
     if "Erratum" in p.title[0] or "Corrigendum" in p.title[0]:
         co_papers.remove(p)
 
+## For personal use only: Allow papers to be downloaded.
+download=True
+# Download papers
+if download == True:
+    import os
+    import wget
+    print("Downloading papers...")
+    for b in co_bibcodes:
+        url = "https://ui.adsabs.harvard.edu/link_gateway/" + f"{b}" + "/PUB_PDF"
+        # cmd = "wget ‐‐directory-prefix=papers/ " + url
+        cmd = "echo " + url + " >> papers/co-paper_list.txt"
+        print(cmd)
+        os.system(cmd)
 
 # Sum citations
 first_author_cites = 0
@@ -133,6 +145,9 @@ for p in co_papers:
     if p.citation_count is not None:
         co_author_cites += p.citation_count
 
+import subprocess
+subprocess.run(["python", "global_replace.py"])
+
 # Compile LaTeX string
 print("Compiling LaTeX strings...")
 output = latex_strings(papers)
@@ -142,9 +157,6 @@ co_output = latex_strings(co_papers)
 print("Exporting to LaTeX...")
 export_latex("first_author.tex",output)
 export_latex("co_author.tex",co_output)
-
-import subprocess
-subprocess.run(["python", "global_replace.py"])
 
 print(f"\nThere are {len(papers)} first-author papers, and {len(co_papers)} co-authored papers.")
 print(f"They have a total of {first_author_cites} and {co_author_cites} citations, respectively.")
