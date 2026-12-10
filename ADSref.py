@@ -1,7 +1,7 @@
 import ads
 ads.config.token = 'my token'
 import numpy as np
-
+import string
 
 # Filenames
 ## Enter the filename for first-author publications here:
@@ -80,7 +80,7 @@ def latex_strings(paper_list):
         entry += f" ({p.year}) "
         entry += journal_name(p.bibcode)
         entry += f" {p.volume},"
-        entry += f" {p.page[0]}."
+        entry += f" {p.page[0].lstrip(string.ascii_letters)}." # strips letters from page numbers
         entry += ' \\hspace*{\\fill}' + citation_formatter(p.citation_count) + "\\vspace{1mm}" + "\\\\"
         output.append(entry)
     output[0] = "\\noindent " + output[0]
