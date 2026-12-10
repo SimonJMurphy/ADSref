@@ -4,3 +4,5 @@
 *.log
 *.out
 *_author.tex
+sac/
+cv_talks/
