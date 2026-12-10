@@ -143,6 +143,9 @@ print("Exporting to LaTeX...")
 export_latex("first_author.tex",output)
 export_latex("co_author.tex",co_output)
 
+import subprocess
+subprocess.run(["python", "global_replace.py"])
+
 print(f"\nThere are {len(papers)} first-author papers, and {len(co_papers)} co-authored papers.")
 print(f"They have a total of {first_author_cites} and {co_author_cites} citations, respectively.")
 
