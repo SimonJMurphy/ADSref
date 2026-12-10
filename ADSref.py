@@ -2,6 +2,7 @@ import ads
 ads.config.token = 'my token'
 import numpy as np
 import string
+from tqdm import tqdm
 
 # Filenames
 ## Enter the filename for first-author publications here:
@@ -103,13 +104,15 @@ co_bibcodes = extract_bibcodes(co_author)
 
 # Search for papers and their attributes from bibcodes
 print("Querying the ADS API for paper metadata... This may take a while if there are many entries...")
-papers = [list(ads.SearchQuery(bibcode=bibcode, fl=['bibcode', 'title', 'author', 'year', 'volume', 'page', 'citation_count']))[0] for bibcode in bibcodes]
-co_papers = [list(ads.SearchQuery(bibcode=bibcode, fl=['bibcode', 'title', 'author', 'year', 'volume', 'page', 'citation_count']))[0] for bibcode in co_bibcodes]
+print("\t First-author papers...")
+papers = [list(ads.SearchQuery(bibcode=bibcode, fl=['bibcode', 'title', 'author', 'year', 'volume', 'page', 'citation_count']))[0] for bibcode in tqdm(bibcodes)]
+print("\t Co-authored papers...")
+co_papers = [list(ads.SearchQuery(bibcode=bibcode, fl=['bibcode', 'title', 'author', 'year', 'volume', 'page', 'citation_count']))[0] for bibcode in tqdm(co_bibcodes)]
 
 
 # Remove Errata
 ## Because Ew. And if anyone cares about the paper content they'll discover errata when they visit the ADS pages.
-print("Dropping Errata, Corrigenda...")
+print("Dropping Errata and Corrigenda...")
 for p in papers:
     if "Erratum" in p.title[0] or "Corrigendum" in p.title[0]:
         papers.remove(p)
